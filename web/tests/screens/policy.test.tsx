@@ -172,3 +172,32 @@ test.each([
     expect(await screen.findByText(`Couldn't save: ${message}`)).toBeInTheDocument();
   }
 );
+
+test("continue while indexing is saved, and can't be combined with iCloud cleanup", async () => {
+  serve();
+  let body: Record<string, unknown> | null = null;
+  server.use(
+    http.put("/api/policies/icloud", async ({ request }) => {
+      body = (await request.json()) as Record<string, unknown>;
+      return HttpResponse.json(pol());
+    })
+  );
+  renderAt("/settings/policies/icloud");
+  const indexing = await screen.findByRole("switch", {
+    name: /Continue while iCloud is still indexing/,
+  });
+  await userEvent.click(indexing);
+  expect(screen.getByRole("switch", { name: /Mirror deletions/ })).toBeDisabled();
+  expect(screen.getByRole("switch", { name: /Delete from iCloud after download/ })).toBeDisabled();
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(await screen.findByText("Saved")).toBeInTheDocument();
+  expect((body!.icloudpd as Record<string, unknown>).ignore_indexing_state).toBe(true);
+});
+
+test("continue while indexing is unavailable while a cleanup option is on", async () => {
+  serve(pol({ icloudpd: { ...pol().icloudpd, auto_delete: true } }));
+  renderAt("/settings/policies/icloud");
+  expect(
+    await screen.findByRole("switch", { name: /Continue while iCloud is still indexing/ })
+  ).toBeDisabled();
+});

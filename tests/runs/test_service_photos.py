@@ -69,3 +69,19 @@ async def test_recent_limited_run_does_not_store_a_total(
     s = build_run_stack(tmp_path, icloudpd={"recent": 3})
     await wait_final(s, (await s.runs.trigger("p", "manual")).id)
     assert s.a.db.kv_get_json("icloud_total:p") is None
+
+
+async def test_indexing_failure_explains_and_the_option_continues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ICLOUDPD_SIM_MODE", "indexing")
+    s = build_run_stack(tmp_path)
+    failed = await wait_final(s, (await s.runs.trigger("p", "manual")).id)
+    assert failed.status == "failed"
+    assert "still indexing" in (failed.reason or "")
+    assert "Continue while iCloud is still indexing" in (failed.reason or "")
+    s.policies.put(
+        s.policies.get("p").model_copy(update={"icloudpd": {"ignore_indexing_state": True}})  # type: ignore[union-attr]
+    )
+    ok = await wait_final(s, (await s.runs.trigger("p", "manual")).id)
+    assert ok.status == "success"

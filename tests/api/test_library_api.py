@@ -129,6 +129,7 @@ def test_original_refuses_path_outside_root(
     c, svc = env
     secret = tmp_path / "secret.JPG"
     Image.new("RGB", (10, 10)).save(secret)
+    os.utime(secret, (NOV, NOV))  # the scan follows the link; the month comes from mtime
     (lib / "2026/11/LINK.JPG").symlink_to(secret)
     svc.library.scan(lib)
     link = item_id(svc, "LINK.JPG")

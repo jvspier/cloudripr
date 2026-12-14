@@ -208,3 +208,10 @@ def test_policy_validates_icloudpd_values() -> None:
 def test_validate_rejects_unsupported_types() -> None:
     with pytest.raises(ValueError, match="has an unsupported value"):
         validate_icloudpd_values({"size": {1, 2}})
+
+
+def test_ignore_indexing_state_becomes_its_flag() -> None:
+    policy = load_policy()
+    on = policy.model_copy(update={"icloudpd": {**policy.icloudpd, "ignore_indexing_state": True}})
+    assert "--ignore-indexing-state" in download_args(on, library=None)
+    assert "--ignore-indexing-state" not in download_args(policy, library=None)

@@ -23,6 +23,7 @@ EventKind = Literal[
     "bad_password",
     "auth_ok",
     "total",
+    "indexing",
 ]
 
 
@@ -41,6 +42,7 @@ MFA_REJECTED_RE = re.compile(
     r"Failed to verify two-(?:factor|step) authentication code|Code verification failed"
 )
 BAD_PASSWORD_RE = re.compile(r"Invalid email/password combination")
+INDEXING_RE = re.compile(r"has not finished indexing yet")
 TOTAL_RE = re.compile(r"Downloading (\d+) \w+ photos and videos")
 AUTH_OK_RE = re.compile(r"Great, you're all set up|Authentication completed successfully")
 
@@ -74,6 +76,8 @@ def _classify(line: str) -> list[OutputEvent]:
         events.append(OutputEvent("mfa_rejected", line))
     if BAD_PASSWORD_RE.search(line):
         events.append(OutputEvent("bad_password", line))
+    if INDEXING_RE.search(line):
+        events.append(OutputEvent("indexing", line))
     if m := TOTAL_RE.search(line):
         events.append(OutputEvent("total", line, m.group(1)))
     if AUTH_OK_RE.search(line):

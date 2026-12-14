@@ -98,6 +98,18 @@ class Policy(BaseModel):
         if isinstance(album, str) and album.strip().lower() in ("", "all photos"):
             cleaned.pop("album", None)
         validate_icloudpd_values(cleaned)
+        deletes = (
+            cleaned.get("auto_delete")
+            or cleaned.get("delete_after_download")
+            or cleaned.get("keep_icloud_recent_days") is not None
+        )
+        if cleaned.get("ignore_indexing_state") and deletes:
+            # icloudpd refuses this too: an incomplete listing must never drive deletions.
+            msg = (
+                "Continue while iCloud is still indexing can't be combined with the "
+                "iCloud cleanup options"
+            )
+            raise ValueError(msg)
         return cleaned
 
     @model_validator(mode="after")

@@ -105,3 +105,22 @@ def test_gate_threshold_optional() -> None:
     base = {"name": "p", "username": "u@x.com", "directory": "/d", "cron": "0 3 * * *"}
     assert Policy(**base).gate_threshold is None
     assert Policy(**base, gate_threshold=5).gate_threshold == 5
+
+
+def test_ignore_indexing_state_is_a_bool_flag() -> None:
+    p = Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": True}))
+    assert p.icloudpd["ignore_indexing_state"] is True
+    with pytest.raises(ValidationError):
+        Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": "yes"}))
+
+
+@pytest.mark.parametrize(
+    "delete",
+    [{"auto_delete": True}, {"delete_after_download": True}, {"keep_icloud_recent_days": 30}],
+)
+def test_ignore_indexing_state_cannot_be_combined_with_deleting(delete: dict[str, Any]) -> None:
+    # icloudpd refuses this: an incomplete listing must never drive deletions.
+    with pytest.raises(ValidationError, match="indexing"):
+        Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": True, **delete}))
+    off = Policy(**_valid_kwargs(icloudpd={"ignore_indexing_state": False, **delete}))
+    assert off.icloudpd["ignore_indexing_state"] is False

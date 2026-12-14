@@ -44,6 +44,11 @@ from cloudripr.store.settings import ServerSettings
 log = logging.getLogger(__name__)
 
 REAUTH_REASON = "Apple needs you to sign in again (re-authenticate)."
+INDEXING_REASON = (
+    "Apple says your iCloud Photos library is still indexing, so icloudpd stopped. This "
+    "usually clears up by itself within a day or two. If it keeps happening, turn on "
+    '"Continue while iCloud is still indexing" in this policy\'s settings.'
+)
 GATE_SAMPLE_KEY = "gate_sample:{policy}"
 ICLOUD_TOTAL_KEY = "icloud_total:{policy}"
 # A safety-check dry run stops once this many files (or 10x the limit) would be
@@ -304,6 +309,7 @@ class RunService:
         cap = self._gate_cap(policy)
         would: list[str] = []
         downloaded: list[str] = []
+        indexing = False
 
         recent = None
         if gate_dry and self._gate.state(policy.name) is None:
@@ -313,6 +319,9 @@ class RunService:
         full_library = recent is None and not policy.icloudpd.get("recent")
 
         def on_event(event: OutputEvent) -> None:
+            nonlocal indexing
+            if event.kind == "indexing":
+                indexing = True
             if event.kind == "total" and event.value and full_library:
                 self._db.kv_set_json(
                     ICLOUD_TOTAL_KEY.format(policy=policy.name),
@@ -347,6 +356,8 @@ class RunService:
         rec.exit_code = result.exit_code
         cut_short = active.gate_cut and not active.stop_requested
         failure = None if cut_short else self._failure(result, policy)
+        if failure is not None and failure[0] == "failed" and indexing:
+            failure = ("failed", INDEXING_REASON)
         if failure is not None:
             return failure
         self._account.mark_ok()

@@ -57,6 +57,7 @@ ALLOWED_ICLOUDPD_KEYS: frozenset[str] = frozenset(
         "use_os_locale",
         "watch_with_interval",
         "threads_num",
+        "ignore_indexing_state",
     }
 )
 
@@ -119,6 +120,7 @@ BOOL_KEYS: frozenset[str] = frozenset(
         "no_progress_bar",
         "only_print_filenames",
         "use_os_locale",
+        "ignore_indexing_state",
     }
 )
 

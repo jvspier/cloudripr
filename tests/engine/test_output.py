@@ -105,3 +105,11 @@ def test_total_event() -> None:
     )
     totals = [e for e in evs if e.kind == "total"]
     assert [t.value for t in totals] == ["75993"]
+
+
+def test_indexing_event() -> None:
+    p = OutputParser()
+    evs = p.feed(
+        "2026-12-14 03:01:05 INFO     Apple iCloud Photo Library has not finished indexing yet\n"
+    )
+    assert "indexing" in kinds(evs)

@@ -8,7 +8,7 @@ src/icloudpd/authentication.py (request_2fa), src/icloudpd/base.py
 request_2fa), src/icloudpd/download.py ([DRY RUN] lines).
 
 Environment:
-  ICLOUDPD_SIM_MODE        ok | twofa | bad_password | fail | silent | busy_silent  (ok)
+  ICLOUDPD_SIM_MODE        ok | twofa | bad_password | fail | silent | busy_silent | indexing (ok)
   ICLOUDPD_SIM_COUNT       files to "download" (2)
   ICLOUDPD_SIM_CODE        code Apple accepts in twofa mode (123456)
   ICLOUDPD_SIM_PHONES      trusted phone numbers (1)
@@ -68,6 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--folder-structure")
     p.add_argument("--log-level")
     p.add_argument("--recent", type=int)
+    p.add_argument("--ignore-indexing-state", action="store_true")
     p.add_argument("--until-found", type=int)
     p.add_argument("--keep-icloud-recent-days", type=int)
     p.add_argument("--threads-num", type=int)
@@ -195,6 +196,9 @@ def main() -> int:  # noqa: C901 - flat mode dispatch mirrors the real CLI's flo
         if extra := os.environ.get("ICLOUDPD_SIM_SHARED_LIB"):
             print(extra, flush=True)
         return 0
+    if mode == "indexing" and not args.ignore_indexing_state:
+        log("INFO", "Apple iCloud Photo Library has not finished indexing yet")
+        return 1
     download(args)
     return 0
 
