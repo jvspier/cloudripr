@@ -88,3 +88,8 @@ def test_api_schema_not_served(app_env: AppEnv) -> None:
         for path in ("/docs", "/redoc", "/openapi.json"):
             r = c.get(path)
             assert "openapi" not in r.text.lower()
+
+
+def test_api_responses_are_not_cached(client: TestClient) -> None:
+    assert client.get("/api/auth/status").headers["cache-control"] == "no-store"
+    assert client.get("/api/nope").headers["cache-control"] == "no-store"

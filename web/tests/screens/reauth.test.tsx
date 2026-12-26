@@ -114,6 +114,20 @@ describe("Reauth screen", () => {
     expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
   });
 
+  test("signed in, you can still sign in again", async () => {
+    withAttempt(null, acct({ state: "ok" }));
+    let started = false;
+    server.use(
+      http.post("/api/account/reauth", () => {
+        started = true;
+        return HttpResponse.json(attempt({ state: "starting" }));
+      })
+    );
+    renderAt("/account/reauth");
+    await userEvent.click(await screen.findByRole("button", { name: "Sign in again anyway" }));
+    expect(started).toBe(true);
+  });
+
   test("no attempt and needs_reauth shows Send code, which starts one", async () => {
     withAttempt(null);
     let started = false;

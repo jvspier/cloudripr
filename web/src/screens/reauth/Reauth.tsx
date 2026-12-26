@@ -122,11 +122,18 @@ export function Reauth() {
         <Card className="flex flex-col gap-3">
           <p className="text-[17px] font-bold">You're signed in</p>
           <p className="text-[15px] text-muted">
-            Apple accepted this server. Nothing to do right now.
+            Apple accepted this server at the last check. If backups still fail, the run page says
+            why; you can also sign in again to be sure. If the session is still valid, Apple won't
+            ask for a code.
           </p>
-          <Link to="/" className="self-start font-semibold text-accent">
-            Back to Home
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" busy={start.isPending} onClick={() => start.mutate()}>
+              Sign in again anyway
+            </Button>
+            <Link to="/" className="font-semibold text-accent">
+              Back to Home
+            </Link>
+          </div>
         </Card>
       ) : (
         <Card className="flex flex-col gap-3">

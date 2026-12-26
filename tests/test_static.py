@@ -61,3 +61,18 @@ def test_placeholder_without_build(tmp_path: Path) -> None:
     empty.mkdir()
     for c in (client(None), client(empty)):
         assert "not built" in c.get("/").text.lower()
+
+
+def test_app_page_is_never_served_stale(tmp_path: Path) -> None:
+    # Without this, Safari (and Home Screen apps) keep an old index.html after an update.
+    c = client(make_dist(tmp_path))
+    for path in ("/", "/account/reauth", "/robots.txt"):
+        assert c.get(path).headers["cache-control"] == "no-cache", path
+
+
+def test_hashed_assets_are_cached_for_good(tmp_path: Path) -> None:
+    # Vite puts a content hash in every asset name: a new build means a new URL.
+    c = client(make_dist(tmp_path))
+    assert c.get("/assets/main.js").headers["cache-control"] == (
+        "public, max-age=31536000, immutable"
+    )

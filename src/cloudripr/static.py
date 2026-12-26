@@ -5,6 +5,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
+from starlette.types import Scope
 
 from cloudripr.errors import ApiError
 
@@ -17,6 +19,21 @@ _PLACEHOLDER = """<!doctype html>
 release that bundles <code>web_dist/</code>.</p>
 </main></body></html>
 """
+
+
+# The app page must be revalidated on every load, or Safari and Home Screen apps keep
+# showing an old version after an update. Built assets carry a content hash in their
+# names, so a new build means new URLs and they can be cached for good.
+_REVALIDATE = {"Cache-Control": "no-cache"}
+_IMMUTABLE = "public, max-age=31536000, immutable"
+
+
+class _HashedAssets(StaticFiles):
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = _IMMUTABLE
+        return response
 
 
 def _reject_api(full_path: str) -> None:
@@ -40,7 +57,7 @@ def install_static(app: FastAPI, static_dir: Path | None) -> None:
     if assets_dir.is_dir():
         app.mount(
             "/assets",
-            StaticFiles(directory=assets_dir),
+            _HashedAssets(directory=assets_dir),
             name="assets",
         )
 
@@ -52,7 +69,7 @@ def install_static(app: FastAPI, static_dir: Path | None) -> None:
             resolved = (static_dir / full_path).resolve()
             resolved.relative_to(root)
         except (ValueError, OSError):
-            return FileResponse(index)
+            return FileResponse(index, headers=_REVALIDATE)
         if full_path and resolved.is_file():
-            return FileResponse(resolved)
-        return FileResponse(index)
+            return FileResponse(resolved, headers=_REVALIDATE)
+        return FileResponse(index, headers=_REVALIDATE)

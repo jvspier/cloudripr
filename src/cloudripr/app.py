@@ -20,6 +20,7 @@ from cloudripr.api import runs as runs_api
 from cloudripr.api import settings as settings_api
 from cloudripr.auth import Authenticator, LoginRateLimiter, install_session_middleware
 from cloudripr.errors import ApiError, install_handlers
+from cloudripr.nocache import NoStoreApi
 from cloudripr.notify.email import Sender, apprise_send
 from cloudripr.paths import DataPaths
 from cloudripr.services import build_services
@@ -77,6 +78,7 @@ def create_app(
     )
     install_handlers(app)
     install_session_middleware(app, secret=session_secret, https_only=https_only)
+    app.add_middleware(NoStoreApi)
     app.state.services = svc
     app.state.authenticator = authenticator
     app.state.login_limiter = LoginRateLimiter()
