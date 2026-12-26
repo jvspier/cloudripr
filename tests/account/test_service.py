@@ -257,3 +257,47 @@ async def test_cancel_while_waiting_for_the_lock_finishes_the_record(tmp_path: P
     assert s.account.state().state != "reauthenticating"
     assert (await s.account.start_reauth()) is not attempt
     await s.account.cancel_reauth()
+
+
+async def test_fresh_start_sets_the_saved_session_aside(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Apple answers a stale session with 421 instead of asking for a code; only a
+    # sign-in without it gets a new 2FA prompt.
+    monkeypatch.setenv("ICLOUDPD_SIM_MODE", "twofa")
+    s = build_account_stack(tmp_path)
+    (s.paths.session / "me").write_text("stale cookies")
+    attempt = await s.account.start_reauth(fresh=True)
+    assert list(s.paths.session.iterdir()) == []
+    assert (s.paths.session_backup / "me").read_text() == "stale cookies"
+    await s.account.cancel_reauth()
+    assert attempt.finished
+
+
+async def test_plain_start_keeps_the_session(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ICLOUDPD_SIM_MODE", "twofa")
+    s = build_account_stack(tmp_path)
+    (s.paths.session / "me").write_text("cookies")
+    await s.account.start_reauth()
+    assert (s.paths.session / "me").read_text() == "cookies"
+    await s.account.cancel_reauth()
+
+
+async def test_fresh_start_refused_during_a_run_keeps_the_session(tmp_path: Path) -> None:
+    s = build_account_stack(tmp_path)
+    (s.paths.session / "me").write_text("cookies")
+    release = asyncio.Event()
+
+    async def run() -> None:
+        async with s.lock.hold(AccountLock.RUN, "run:icloud"):
+            await release.wait()
+
+    task = asyncio.create_task(run())
+    await asyncio.sleep(0)
+    with pytest.raises(RunInProgress):
+        await s.account.start_reauth(fresh=True)
+    assert (s.paths.session / "me").read_text() == "cookies"
+    release.set()
+    await task

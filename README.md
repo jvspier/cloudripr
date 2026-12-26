@@ -159,6 +159,15 @@ policy. They're off by default.
 (*Settings → Apple ID → iCloud → Access iCloud Data on the Web*). With Advanced Data
 Protection on, that has to be allowed.
 
+**Sign-in fails with "Authentication required for Account (421)"?** Apple no longer
+accepts the saved session. Sign in again from Home or Settings → Account: cloudripr then
+starts from scratch, so Apple asks for a new code. If that still fails, sign in once at
+icloud.com in a browser (Apple sometimes wants new terms accepted) and try again.
+
+**Backups stop with "has not finished indexing yet"?** Apple sometimes reports a finished
+library as still indexing. Turn on *Continue while iCloud is still indexing* in the
+policy's safety check.
+
 **Can I see my photos in it?** Yes, as a check that the backup landed: thumbnails per night and
 per month, and a simple viewer. For browsing and editing, use Apple Photos or a gallery app
 (Immich, PhotoPrism) pointed at the same folder, read-only.

@@ -24,6 +24,7 @@ EventKind = Literal[
     "auth_ok",
     "total",
     "indexing",
+    "session_rejected",
 ]
 
 
@@ -42,6 +43,7 @@ MFA_REJECTED_RE = re.compile(
     r"Failed to verify two-(?:factor|step) authentication code|Code verification failed"
 )
 BAD_PASSWORD_RE = re.compile(r"Invalid email/password combination")
+SESSION_REJECTED_RE = re.compile(r"Authentication required for Account\.? \(421\)")
 INDEXING_RE = re.compile(r"has not finished indexing yet")
 TOTAL_RE = re.compile(r"Downloading (\d+) \w+ photos and videos")
 AUTH_OK_RE = re.compile(r"Great, you're all set up|Authentication completed successfully")
@@ -62,24 +64,31 @@ PROMPTS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 
+# Lines that only mark something: (pattern, event kind), checked in this order.
+_MARKERS: tuple[tuple[re.Pattern[str], EventKind], ...] = (
+    (MFA_REJECTED_RE, "mfa_rejected"),
+    (BAD_PASSWORD_RE, "bad_password"),
+    (SESSION_REJECTED_RE, "session_rejected"),
+    (INDEXING_RE, "indexing"),
+)
+# Lines that carry a value in their first group.
+_VALUES: tuple[tuple[re.Pattern[str], EventKind], ...] = (
+    (DOWNLOADED_RE, "downloaded"),
+    (WOULD_DOWNLOAD_RE, "would_download"),
+    (TOTAL_RE, "total"),
+)
+
+
 def _classify(line: str) -> list[OutputEvent]:
     events = [OutputEvent("line", line)]
     if TWOFA_RE.search(line):
         events.append(OutputEvent("twofa_required", line))
     if m := PHONE_RE.match(line):
         events.append(OutputEvent("phone_option", m.group(2), m.group(1)))
-    if m := DOWNLOADED_RE.search(line):
-        events.append(OutputEvent("downloaded", line, m.group(1)))
-    if m := WOULD_DOWNLOAD_RE.search(line):
-        events.append(OutputEvent("would_download", line, m.group(1)))
-    if MFA_REJECTED_RE.search(line):
-        events.append(OutputEvent("mfa_rejected", line))
-    if BAD_PASSWORD_RE.search(line):
-        events.append(OutputEvent("bad_password", line))
-    if INDEXING_RE.search(line):
-        events.append(OutputEvent("indexing", line))
-    if m := TOTAL_RE.search(line):
-        events.append(OutputEvent("total", line, m.group(1)))
+    events += [
+        OutputEvent(kind, line, m.group(1)) for rx, kind in _VALUES if (m := rx.search(line))
+    ]
+    events += [OutputEvent(kind, line) for rx, kind in _MARKERS if rx.search(line)]
     if AUTH_OK_RE.search(line):
         events.append(OutputEvent("auth_ok", line))
     return events

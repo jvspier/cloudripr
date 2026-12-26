@@ -145,3 +145,14 @@ def test_dismiss_notes(client: TestClient) -> None:
     assert client.get("/api/account").json()["migration_notes"] == ["hello"]
     client.post("/api/account/dismiss-notes")
     assert client.get("/api/account").json()["migration_notes"] == []
+
+
+def test_fresh_reauth_via_api(
+    client: TestClient, app_env: AppEnv, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ICLOUDPD_SIM_MODE", "twofa")
+    configure_account(client)
+    (app_env.paths.session / "me").write_text("stale")
+    assert client.post("/api/account/reauth?fresh=true").status_code == 200
+    assert not (app_env.paths.session / "me").exists()
+    assert client.delete("/api/account/reauth").status_code in (200, 204)

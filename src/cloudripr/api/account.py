@@ -76,9 +76,13 @@ def dismiss_notes(request: Request) -> dict[str, bool]:
     return {"ok": True}
 
 
-async def _start(svc: Services, *, restart: bool) -> dict[str, Any]:
+async def _start(svc: Services, *, restart: bool, fresh: bool) -> dict[str, Any]:
     try:
-        attempt = await (svc.account.restart_reauth() if restart else svc.account.start_reauth())
+        attempt = await (
+            svc.account.restart_reauth(fresh=fresh)
+            if restart
+            else svc.account.start_reauth(fresh=fresh)
+        )
     except AccountNotConfigured as exc:
         raise ApiError(str(exc), status_code=422) from None
     except RunInProgress as exc:
@@ -87,13 +91,13 @@ async def _start(svc: Services, *, restart: bool) -> dict[str, Any]:
 
 
 @router.post("/reauth")
-async def start_reauth(request: Request) -> dict[str, Any]:
-    return await _start(get_services(request), restart=False)
+async def start_reauth(request: Request, fresh: bool = False) -> dict[str, Any]:
+    return await _start(get_services(request), restart=False, fresh=fresh)
 
 
 @router.post("/reauth/restart")
-async def restart_reauth(request: Request) -> dict[str, Any]:
-    return await _start(get_services(request), restart=True)
+async def restart_reauth(request: Request, fresh: bool = False) -> dict[str, Any]:
+    return await _start(get_services(request), restart=True, fresh=fresh)
 
 
 @router.get("/reauth")

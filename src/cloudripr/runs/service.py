@@ -44,6 +44,10 @@ from cloudripr.store.settings import ServerSettings
 log = logging.getLogger(__name__)
 
 REAUTH_REASON = "Apple needs you to sign in again (re-authenticate)."
+SESSION_REJECTED_REASON = (
+    "Apple no longer accepts the saved sign-in (error 421). Sign in again: cloudripr "
+    "starts from scratch, so Apple asks for a new code."
+)
 INDEXING_REASON = (
     "Apple says your iCloud Photos library is still indexing, so icloudpd stopped. This "
     "usually clears up by itself within a day or two. If it keeps happening, turn on "
@@ -309,7 +313,7 @@ class RunService:
         cap = self._gate_cap(policy)
         would: list[str] = []
         downloaded: list[str] = []
-        indexing = False
+        seen: set[str] = set()  # marker lines: "indexing", "session_rejected"
 
         recent = None
         if gate_dry and self._gate.state(policy.name) is None:
@@ -319,9 +323,8 @@ class RunService:
         full_library = recent is None and not policy.icloudpd.get("recent")
 
         def on_event(event: OutputEvent) -> None:
-            nonlocal indexing
-            if event.kind == "indexing":
-                indexing = True
+            if event.kind in ("indexing", "session_rejected"):
+                seen.add(event.kind)
             if event.kind == "total" and event.value and full_library:
                 self._db.kv_set_json(
                     ICLOUD_TOTAL_KEY.format(policy=policy.name),
@@ -356,8 +359,13 @@ class RunService:
         rec.exit_code = result.exit_code
         cut_short = active.gate_cut and not active.stop_requested
         failure = None if cut_short else self._failure(result, policy)
-        if failure is not None and failure[0] == "failed" and indexing:
+        if failure is not None and failure[0] == "failed" and "indexing" in seen:
             failure = ("failed", INDEXING_REASON)
+        # icloudpd can log a 421 and then sign in again by itself: only a run that
+        # failed with it means the saved session is gone for good.
+        if failure is not None and failure[0] == "failed" and "session_rejected" in seen:
+            self._account.mark_needs_reauth("Apple no longer accepts the saved sign-in (421).")
+            failure = ("needs_reauth", SESSION_REJECTED_REASON)
         if failure is not None:
             return failure
         self._account.mark_ok()

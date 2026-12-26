@@ -114,12 +114,13 @@ describe("Reauth screen", () => {
     expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
   });
 
-  test("signed in, you can still sign in again", async () => {
+  test("signed in, you can still sign in again, from scratch", async () => {
     withAttempt(null, acct({ state: "ok" }));
     let started = false;
     server.use(
-      http.post("/api/account/reauth", () => {
-        started = true;
+      http.post("/api/account/reauth", ({ request }) => {
+        // A stale session makes Apple answer 421; only a sign-in without it gets a code.
+        started = new URL(request.url).searchParams.get("fresh") === "true";
         return HttpResponse.json(attempt({ state: "starting" }));
       })
     );
@@ -202,8 +203,8 @@ describe("Reauth screen", () => {
   test("rejected shows Send a new code which restarts", async () => {
     let restarted = false;
     server.use(
-      http.post("/api/account/reauth/restart", () => {
-        restarted = true;
+      http.post("/api/account/reauth/restart", ({ request }) => {
+        restarted = new URL(request.url).searchParams.get("fresh") === "true";
         return HttpResponse.json(attempt({ id: "a2", state: "starting" }));
       })
     );
@@ -283,8 +284,8 @@ describe("Reauth screen", () => {
   test("bad password can be retried after updating it", async () => {
     let restarted = false;
     server.use(
-      http.post("/api/account/reauth/restart", () => {
-        restarted = true;
+      http.post("/api/account/reauth/restart", ({ request }) => {
+        restarted = new URL(request.url).searchParams.get("fresh") === "true";
         return HttpResponse.json(attempt({ id: "a2", state: "starting" }));
       })
     );

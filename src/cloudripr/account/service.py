@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import logging
 import secrets
+import shutil
 from collections.abc import Awaitable, Callable, Coroutine
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -199,7 +200,13 @@ class AccountService:
     def current_attempt(self) -> ReauthAttempt | None:
         return self._attempt
 
-    async def start_reauth(self) -> ReauthAttempt:
+    async def start_reauth(self, *, fresh: bool = False) -> ReauthAttempt:
+        """Start an interactive sign-in.
+
+        fresh sets the saved Apple session aside first. Apple answers a session it no
+        longer accepts with "Authentication required for Account (421)" instead of
+        asking for a code; only a sign-in without it gets a new 2FA prompt.
+        """
         if not self.configured():
             raise AccountNotConfigured()
         if self._attempt is not None and not self._attempt.finished:
@@ -207,6 +214,8 @@ class AccountService:
         holder = self._lock.holder
         if holder is not None and holder.startswith("run:"):
             raise RunInProgress(holder.removeprefix("run:"))
+        if fresh:
+            self._set_session_aside()
         attempt_id = f"auth-{datetime.now(UTC):%Y%m%dT%H%M%S}-{secrets.token_hex(2)}"
         attempt = ReauthAttempt(
             attempt_id=attempt_id,
@@ -301,9 +310,17 @@ class AccountService:
             task.cancel()  # still waiting for the lock
         await self.wait_attempt()
 
-    async def restart_reauth(self) -> ReauthAttempt:
+    async def restart_reauth(self, *, fresh: bool = False) -> ReauthAttempt:
         await self.cancel_reauth()
-        return await self.start_reauth()
+        return await self.start_reauth(fresh=fresh)
+
+    def _set_session_aside(self) -> None:
+        session, backup = self._paths.session, self._paths.session_backup
+        if backup.exists():
+            shutil.rmtree(backup)
+        if session.exists():
+            session.rename(backup)
+        session.mkdir(mode=0o700, exist_ok=True)
 
     # ---- session check ----------------------------------------------------
 

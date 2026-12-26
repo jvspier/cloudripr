@@ -153,14 +153,17 @@ const setAttempt = (c: QueryClient, attempt: Attempt | null) => {
   c.setQueryData<AttemptEnvelope>(qk.attempt, { attempt });
   return invalidate(c, qk.account);
 };
+// Sign-ins from the app always start from scratch: the server sets the saved Apple
+// session aside first. Apple answers a session it no longer accepts with
+// "Authentication required for Account (421)" instead of asking for a code.
 export const useStartReauth = () =>
   useAction(
-    (_: void) => api<Attempt>("/account/reauth", { method: "POST" }),
+    (_: void) => api<Attempt>("/account/reauth?fresh=true", { method: "POST" }),
     (c, a) => setAttempt(c, a)
   );
 export const useRestartReauth = () =>
   useAction(
-    (_: void) => api<Attempt>("/account/reauth/restart", { method: "POST" }),
+    (_: void) => api<Attempt>("/account/reauth/restart?fresh=true", { method: "POST" }),
     (c, a) => setAttempt(c, a)
   );
 export const useSubmitCode = () =>

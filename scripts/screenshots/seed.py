@@ -193,7 +193,7 @@ def main(out: Path) -> None:  # noqa: C901, PLR0915
                 ended_at=(start + timedelta(minutes=4 + len(new) // 3)).astimezone(UTC),
                 exit_code=0,
                 downloaded=len(new),
-                icloudpd_version="1.34.0",
+                icloudpd_version="1.36.2",
                 log_path=str(log),
                 unreadable=0,
             )

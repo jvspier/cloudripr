@@ -85,3 +85,14 @@ async def test_indexing_failure_explains_and_the_option_continues(
     )
     ok = await wait_final(s, (await s.runs.trigger("p", "manual")).id)
     assert ok.status == "success"
+
+
+async def test_a_rejected_session_asks_you_to_sign_in_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ICLOUDPD_SIM_MODE", "session_421")
+    s = build_run_stack(tmp_path)
+    run = await wait_final(s, (await s.runs.trigger("p", "manual")).id)
+    assert run.status == "needs_reauth"
+    assert "421" in (run.reason or "")
+    assert s.a.account.state().state == "needs_reauth"

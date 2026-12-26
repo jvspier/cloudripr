@@ -25,7 +25,7 @@ def build(paths: DataPaths, *, start_scheduler: bool = False):  # noqa: ANN201
 
 
 def test_detect_icloudpd_version() -> None:
-    assert detect_icloudpd_version() == "1.34.0"
+    assert detect_icloudpd_version() == "1.36.2"
 
 
 def test_startup_closes_interrupted_runs(tmp_path: Path) -> None:

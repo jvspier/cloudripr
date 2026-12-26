@@ -212,7 +212,7 @@ wheels = [
 
 [[package]]
 name = "cloudripr"
-version = "1.1.1"
+version = "1.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "apprise" },
@@ -248,7 +248,7 @@ requires-dist = [
     { name = "croniter", specifier = ">=2.0" },
     { name = "fastapi", specifier = ">=0.115" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27" },
-    { name = "icloudpd", specifier = "==1.34.0" },
+    { name = "icloudpd", specifier = "==1.36.2" },
     { name = "itsdangerous", specifier = ">=2.2" },
     { name = "pillow", specifier = ">=10.0" },
     { name = "pillow-heif", specifier = ">=1.0" },
@@ -559,19 +559,19 @@ wheels = [
 
 [[package]]
 name = "icloudpd"
-version = "1.34.0"
+version = "1.36.2"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/f8/f48a375afc46d9a5c2be42dcfc1c129fa5a2ac6909a5f01af2c4f3c4f4ad/icloudpd-1.34.0-py2.py3-none-macosx_13_0_arm64.whl", hash = "sha256:cd0a0fe9c2d86bc0b3ab380e633fefaf399cb541676717b8d9488fd03f16486f", size = 39924141, upload-time = "2026-11-20T19:37:18.038Z" },
-    { url = "https://files.pythonhosted.org/packages/93/46/f0d1e1d536f6eaaf3f53d789eac9a2c912225dd618609fc5aa32b95f4961/icloudpd-1.34.0-py2.py3-none-macosx_13_0_x86_64.whl", hash = "sha256:a4bff8cd582721e06326872aae6efcd630ac222229973a279cc74c97abf4691c", size = 37482850, upload-time = "2026-11-20T19:37:21.622Z" },
-    { url = "https://files.pythonhosted.org/packages/46/ea/2fa8d4c76ea482eea9974bd10f84e94a2d5249fecac50a79712d2c908ecc/icloudpd-1.34.0-py2.py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:7269995f4d6cb9d9d18e11ee16165772349520af23bb9dee7c3e2e26b011d262", size = 76107476, upload-time = "2026-11-20T19:37:25.471Z" },
-    { url = "https://files.pythonhosted.org/packages/4b/5e/1edd148a9b4e602ecd9f156b9dafc65c8eca30a27347d453c7200b0afc53/icloudpd-1.34.0-py2.py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:5568f60f89e7873aec913638a16bafbe5105438c46e7b9a7b973a6a12abeeccf", size = 74480039, upload-time = "2026-11-20T19:37:30.057Z" },
-    { url = "https://files.pythonhosted.org/packages/28/c2/5f346f3d1a183ccf9b63f91c4514cbcef8000e3c48624ea79dc8c32bfa39/icloudpd-1.34.0-py2.py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:11ce4a8ca15c5b271533f78419f22a4a28ba17171764c5dae85146487d3920c0", size = 70938301, upload-time = "2026-11-20T19:37:36.814Z" },
-    { url = "https://files.pythonhosted.org/packages/cb/30/7f4040a7167f262183da8da395263b5126428c66165fb298207dd90cc2f2/icloudpd-1.34.0-py2.py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:1ccf9b8ae4fcca0367c8f2dd4f1fa976018d0dc3078dbe920faa1211bd9f6486", size = 41600916, upload-time = "2026-11-20T19:37:40.729Z" },
-    { url = "https://files.pythonhosted.org/packages/51/e1/125a409f1ca23c24680d4c852170c66fd68fca69fa89a8a6fc16c806d791/icloudpd-1.34.0-py2.py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:92b4230ef3970c6c0a259118970dc625a7d669af7e54c1f262a954a57595d3cb", size = 34196512, upload-time = "2026-11-20T19:37:44.359Z" },
-    { url = "https://files.pythonhosted.org/packages/56/16/c1412bdf56c935334be85117792edacb89fdcc5cbb8e466ba31e1c7e0ebe/icloudpd-1.34.0-py2.py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:efe20b4993f3788ddea69046089a02545a1a76fca1efb1fb599e08335df848db", size = 41351641, upload-time = "2026-11-20T19:37:48.086Z" },
-    { url = "https://files.pythonhosted.org/packages/d4/a4/0cff07b55e496298df26425b23d4b18e5996a66afffc24f579d1c7aa805f/icloudpd-1.34.0-py2.py3-none-win_amd64.whl", hash = "sha256:774088814b4b1d829416ab54c00f78cb393fc027c0ca1dd8732efbe3159cf733", size = 41253674, upload-time = "2026-11-20T19:37:51.673Z" },
-    { url = "https://files.pythonhosted.org/packages/4d/e0/c428fdfae083e7de71d8b981ab2c6c0e0c6d036e6799b1b9e0db5f5615c9/icloudpd-1.34.0-py3-none-any.whl", hash = "sha256:6456dcb21399a5b5359b7645a02890597f1ec738dd6e078939b3d0e81064d0e5", size = 97476, upload-time = "2026-11-20T19:37:53.996Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/cb/4566713094b9d3d259d4781182eb5b9a4892cda946e3aa9fbce9976db865/icloudpd-1.36.2-py2.py3-none-macosx_13_0_arm64.whl", hash = "sha256:f2a68dad9874ac8b4ab501ee10cd24f1b3b161c8cdfd1a41323cb7d9fdd7d545", size = 40349970, upload-time = "2026-12-12T14:06:11.726Z" },
+    { url = "https://files.pythonhosted.org/packages/18/cf/a17bba3536cec59e718090b39439e83b1d365132ffd28e961cec23a297d9/icloudpd-1.36.2-py2.py3-none-macosx_13_0_x86_64.whl", hash = "sha256:18263f1425523d27dd953958d64e20ac4bb2c5225c43bb66660627f8d299a3ef", size = 37745568, upload-time = "2026-12-12T14:06:14.634Z" },
+    { url = "https://files.pythonhosted.org/packages/da/c7/b728040f195816f35528751323c2e850793206b7444d7745a54df69a2964/icloudpd-1.36.2-py2.py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:42a68a01b0b02b9d8091435f041375b551654c207d3e489a4cf54b15522bca84", size = 76773848, upload-time = "2026-12-12T14:06:17.836Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/f9/2fd8d0a4d8a817731f5c669ff6f50c1d199ff270a5ab6763099c7834e129/icloudpd-1.36.2-py2.py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:95f6bd07428f75c1070120ed4cba251eadd93d4b291ce18da6ee49805b7aded7", size = 74977745, upload-time = "2026-12-12T14:06:21.385Z" },
+    { url = "https://files.pythonhosted.org/packages/39/f2/1fd0663baed5238fa6ad01886e5bef3c5ffd6f1ddb32787dd64890069513/icloudpd-1.36.2-py2.py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:df6314410208e7928d62493b2a7bfbddf10b0b5ca1cb2120fd320e3d69a5bb3d", size = 71448528, upload-time = "2026-12-12T14:06:25.306Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/03/e7585c5e7c0fdd9694adbd2e9694fc613fb0ed75a768b6df4d1533f78055/icloudpd-1.36.2-py2.py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:950ab961a70a188ffe546274e3ed50f083c24fa4d4e26376163a8f85d41ca1e8", size = 42028782, upload-time = "2026-12-12T14:06:28.5Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/a4/dad522eeba631403e26a9a5daf49eba20eb607bdd36c1fa2b2dc63d82047/icloudpd-1.36.2-py2.py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:11c2b1363866b4e10267a9ccacdd08e6c1081b00a66127d82bfd244f89fee5cf", size = 34479420, upload-time = "2026-12-12T14:06:31.122Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/a8/e1a7c99bb0e7cde3ef810de6744adf9a0757096f3b517b8309c164880092/icloudpd-1.36.2-py2.py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:d157ea3f44485b2f56a4997a6d5f3c746d275696af95c34620bdb693616c4e28", size = 41862267, upload-time = "2026-12-12T14:06:33.856Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/73/40204f3310f24ff5c1a9ba14badaf4037276ba063f35ade5f3e8538127d5/icloudpd-1.36.2-py2.py3-none-win_amd64.whl", hash = "sha256:f2046d1586c8283d7a4cbeafa028f48b348542e4bc5465ca0212b022a3aa1eec", size = 41744424, upload-time = "2026-12-12T14:06:36.775Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/9b/6891ec76523a5fa155de80fdb09921c68475f579301b28c72eda4b3a775b/icloudpd-1.36.2-py3-none-any.whl", hash = "sha256:2aedf3bd1957fbfc4363339263f2a2502796f89ebda02772300b52a0fe894bc4", size = 266885, upload-time = "2026-12-12T14:06:38.864Z" },
 ]
 
 [[package]]

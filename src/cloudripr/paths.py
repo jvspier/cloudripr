@@ -33,6 +33,11 @@ class DataPaths:
         return self.data / "icloud-session"
 
     @property
+    def session_backup(self) -> Path:
+        """The session set aside by the last "sign in from scratch"; kept until the next one."""
+        return self.data / "icloud-session.prev"
+
+    @property
     def app(self) -> Path:
         return self.data / "app"
 
